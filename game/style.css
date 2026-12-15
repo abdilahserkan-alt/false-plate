@@ -3,41 +3,60 @@ body {
   background: #0b1120; color: #e8dcc0;
   font-family: Georgia, 'Times New Roman', serif;
   width: 1280px; height: 800px; overflow: hidden; margin: 0 auto;
-  padding: 10px 18px;
+  padding: 8px 18px;
 }
 header { text-align: center; }
-h1 { font-size: 40px; letter-spacing: 2px; color: #f5c542; line-height: 1.05; }
-.law { font-size: 15px; color: #e8dcc0; margin-top: 2px; }
+h1 { font-size: 37px; letter-spacing: 2px; color: #f5c542; line-height: 1.05; }
+.law { font-size: 14px; color: #e8dcc0; margin-top: 2px; }
 #banner {
   display: inline-block; margin-top: 6px; padding: 4px 16px;
   background: #a33b2e; color: #fff3d6; font-weight: bold; letter-spacing: 1px;
-  font-size: 15px; border: 1px solid #f5c542;
+  font-size: 14px; border: 1px solid #f5c542;
 }
 #banner[data-urgency="critical"] { background: #d42a1a; }
-main { display: flex; gap: 16px; margin-top: 8px; }
-.stage { flex: 0 0 884px; }
+main { display: flex; gap: 14px; margin-top: 6px; }
+.stage { flex: 0 0 920px; }
 canvas { display: block; background: #10182e; border: 2px solid #8a6d3b; cursor: crosshair; }
-#plate-blurb { font-style: italic; color: #c9b98a; font-size: 12px; margin-top: 4px; height: 30px; overflow: hidden; line-height: 1.25; }
-.panel { flex: 1; display: flex; flex-direction: column; gap: 8px; }
-#counter { font-size: 34px; font-weight: bold; color: #f5c542; letter-spacing: 1px; }
-#currencies { font-size: 15px; font-weight: bold; color: #dfe8ff; }
-#message { font-size: 15.5px; line-height: 1.35; min-height: 62px; color: #fff3d6; }
-.verdicts { display: flex; flex-direction: column; gap: 7px; }
+#plate-blurb { font-style: italic; color: #c9b98a; font-size: 12.5px; margin-top: 4px; height: 26px; overflow: hidden; line-height: 1.25; }
+.panel { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+#counter { font-size: 32px; font-weight: bold; color: #f5c542; letter-spacing: 1px; }
+#currencies { font-size: 14px; font-weight: bold; color: #dfe8ff; }
+#message { font-size: 14.5px; line-height: 1.3; min-height: 48px; max-height: 76px; overflow: hidden; color: #fff3d6; }
+.verdicts { display: flex; flex-direction: column; gap: 6px; }
 .verdicts button {
   font-family: inherit; text-align: left; cursor: pointer;
   background: #1d2b4f; color: #e8dcc0; border: 2px solid #c98a2d;
-  padding: 9px 12px; display: flex; flex-direction: column; gap: 1px;
+  padding: 7px 11px; display: flex; flex-direction: column; gap: 1px;
 }
-.verdicts button strong { font-size: 16.5px; letter-spacing: 0.5px; color: #f5c542; }
+.verdicts button strong { font-size: 15.5px; letter-spacing: 0.5px; color: #f5c542; }
 .verdicts button span { font-size: 13px; color: #c9b98a; }
 .verdicts button:hover { background: #27396a; }
-.how { font-size: 13px; line-height: 1.4; color: #b9c4de; }
-#witness { font-size: 13.5px; font-style: italic; color: #cfe8d8; line-height: 1.35; }
-#mara { font-size: 13.5px; font-style: italic; color: #f2c9c9; line-height: 1.35; }
+.how { font-size: 12.5px; line-height: 1.38; color: #b9c4de; }
+#coach { max-height: 52px; overflow: hidden; font-size: 12.5px; line-height: 1.35; color: #9fd8b4; border-left: 3px solid #2e6f6a; padding-left: 8px; }
+#honour { font-size: 12px; color: #f5c542; min-height: 15px; max-height: 30px; overflow: hidden; }
+.archive-keys { display: flex; gap: 6px; margin-top: auto; }
+.archive-keys button {
+  flex: 1; font-family: inherit; cursor: pointer; font-size: 11.5px; font-weight: bold;
+  letter-spacing: 0.5px; padding: 7px 2px; color: #e8dcc0;
+  background: #141f3a; border: 1px solid #8a6d3b;
+}
+.archive-keys button:hover { background: #27396a; color: #f5c542; }
+#overlay {
+  position: fixed; inset: 36px 90px; overflow-y: auto; z-index: 10;
+  background: #10182e; border: 2px solid #c98a2d; padding: 22px 30px;
+  box-shadow: 0 0 60px rgba(0,0,0,0.8); color: #e8dcc0;
+}
+#overlay h2 { color: #f5c542; font-size: 26px; letter-spacing: 2px; margin-bottom: 12px; text-align: center; }
+#overlay h3 { color: #f5c542; font-size: 16px; margin: 14px 0 4px; }
+#overlay p { font-size: 14px; line-height: 1.5; color: #dfe4f2; margin-bottom: 5px; }
+#overlay .overlay-close { text-align: center; color: #c9b98a; font-style: italic; margin-top: 16px; }
+#witness { font-size: 13px; font-style: italic; color: #cfe8d8; line-height: 1.35; max-height: 88px; overflow: hidden; }
+#mara { font-size: 13px; font-style: italic; color: #f2c9c9; line-height: 1.35; max-height: 36px; overflow: hidden; }
 #ending { border: 2px solid #f5c542; background: #16233f; padding: 12px; }
 #ending h2 { color: #f5c542; font-size: 20px; margin-bottom: 6px; }
 #ending p { font-size: 14px; line-height: 1.45; }
-footer { margin-top: 6px; border-top: 1px solid #8a6d3b; padding-top: 5px; text-align: center; }
-#ledger-head { font-weight: bold; letter-spacing: 1px; font-size: 14px; color: #f5c542; }
+footer { margin-top: 4px; border-top: 1px solid #8a6d3b; padding-top: 5px; text-align: center; }
+#ledger-head { font-weight: bold; letter-spacing: 1px; font-size: 13.5px; color: #f5c542; }
+#ledger-stats { font-size: 12.5px; font-weight: bold; letter-spacing: 1px; color: #9fd8b4; margin-top: 2px; }
 #ledger-lines { font-size: 12.5px; color: #c9b98a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#breadth { font-size: 16px; font-weight: bold; letter-spacing: 2px; margin-top: 3px; color: #e8dcc0; }
+#breadth { font-size: 15px; font-weight: bold; letter-spacing: 2px; margin-top: 3px; color: #e8dcc0; }

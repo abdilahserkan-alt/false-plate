@@ -3,8 +3,15 @@
 // stamps fell on a re-read plate.
 import { drawObject, drawCataloguePin } from './draw-observatory-objects.js';
 import { drawLampLight, drawPaperGrain, drawPlateEdge } from './paper-grain-and-lamp-light.js';
+import { drawConstellationWeb } from './constellation-web.js';
+import { drawParchmentLayer, drawDeckledEdge, drawArchiveStamp } from './parchment-and-plate-marks.js';
+import { drawInstrumentDetail } from './instrument-detail.js';
+import {
+  drawLockedMarker, drawAccusedMarker, drawGhostMarker, drawRevivedMarker,
+} from './marker-and-stamp-animation.js';
 
-export const PLATE_LAYOUT = { leftX: 18, rightX: 452, top: 64, w: 414, h: 442 };
+export const PLATE_LAYOUT = { leftX: 16, rightX: 472, top: 54, w: 432, h: 424 };
+export const CANVAS_SIZE = { w: 920, h: 532 };
 
 export function plateRect(side) {
   return {
@@ -13,27 +20,26 @@ export function plateRect(side) {
   };
 }
 
-export function drawScene(ctx, state, scene, ghosts) {
+export function drawScene(ctx, state, scene, ghosts, nowMs = 700) {
   const { plate } = scene;
-  ctx.clearRect(0, 0, 884, 560);
+  ctx.clearRect(0, 0, CANVAS_SIZE.w, CANVAS_SIZE.h);
   ctx.fillStyle = '#10182e';
-  ctx.fillRect(0, 0, 884, 560);
-  for (const side of ['left', 'right']) drawPlate(ctx, state, scene, side, ghosts);
+  ctx.fillRect(0, 0, CANVAS_SIZE.w, CANVAS_SIZE.h);
+  for (const side of ['left', 'right']) drawPlate(ctx, state, scene, side, ghosts, nowMs);
   ctx.fillStyle = '#e8dcc0';
   ctx.font = 'bold 15px Georgia, serif';
   ctx.textAlign = 'center';
-  ctx.fillText(`PLATE ${plate.n} \u00b7 ${plate.title.toUpperCase()} \u00b7 ${plate.year} \u00b7 EXPOSED ${plate.hour}:00`, 442, 30);
+  ctx.fillText(`PLATE ${plate.n} \u00b7 ${plate.title.toUpperCase()} \u00b7 ${plate.year} \u00b7 EXPOSED ${plate.hour}:00`, CANVAS_SIZE.w / 2, 28);
   ctx.font = '12px Georgia, serif';
   ctx.fillStyle = '#c9b98a';
-  ctx.fillText(plate.site, 442, 47);
+  ctx.fillText(plate.site, CANVAS_SIZE.w / 2, 45);
 }
 
-function drawPlate(ctx, state, scene, side, ghosts) {
+function drawPlate(ctx, state, scene, side, ghosts, nowMs) {
   const rect = plateRect(side);
   const { plate } = scene;
   ctx.save();
-  ctx.fillStyle = plate.paper;
-  ctx.fillRect(rect.x - 6, rect.y - 6, rect.w + 12, rect.h + 12);
+  drawDeckledEdge(ctx, rect, plate.seed, plate.paper);
   const grad = ctx.createLinearGradient(rect.x, rect.y, rect.x, rect.y + rect.h);
   grad.addColorStop(0, plate.sky);
   grad.addColorStop(1, '#0d1526');
@@ -41,11 +47,12 @@ function drawPlate(ctx, state, scene, side, ghosts) {
   ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
   ctx.strokeStyle = plate.accent; ctx.lineWidth = 2;
   ctx.strokeRect(rect.x, rect.y, rect.w, rect.h);
+  drawConstellationWeb(ctx, rect, plate.seed);
   drawPaperGrain(ctx, rect, plate.seed);
   drawGraticule(ctx, rect);
+  drawParchmentLayer(ctx, rect, plate);
   drawLampLight(ctx, rect);
   drawPlateEdge(ctx, rect, plate.accent);
-  drawDistantStars(ctx, rect, plate.seed + (side === 'left' ? 0 : 0));
 
   const lieByObject = new Map(scene.lies.map((lie) => [lie.objectId, lie]));
   for (const object of scene.objects) {
@@ -61,16 +68,25 @@ function drawPlate(ctx, state, scene, side, ghosts) {
     }
     const mutation = isFalseHere ? lie.kindId : null;
     drawObject(ctx, object, rect.x + object.x * rect.w, rect.y + object.y * rect.h, rect.w, mutation);
+    drawInstrumentDetail(ctx, object, rect.x + object.x * rect.w, rect.y + object.y * rect.h, rect.w, mutation);
     if (lie) drawCataloguePin(ctx, object, rect.x + object.x * rect.w, rect.y + object.y * rect.h, rect.w, lie);
   }
 
+  drawArchiveStamp(ctx, rect, plate, side);
   for (const ghost of ghosts) {
-    drawMarker(ctx, rect.x + ghost.x * rect.w, rect.y + ghost.y * rect.h, 'rgba(232,220,192,0.35)', true);
+    drawGhostMarker(ctx, rect.x + ghost.x * rect.w, rect.y + ghost.y * rect.h, ghost.label, rect);
   }
   for (const lie of scene.lies) {
     const px = rect.x + lie.x * rect.w; const py = rect.y + lie.y * rect.h;
-    if (state.locked.has(lie.id)) drawMarker(ctx, px, py, '#f5c542', false);
-    if (state.accusedId === lie.id) drawAccusation(ctx, px, py);
+    if (state.locked.has(lie.id)) {
+      const age = state.lastStamp && state.lastStamp.lieId === lie.id
+        ? nowMs - state.lastStamp.at : null;
+      drawLockedMarker(ctx, px, py, lie, age);
+    }
+    if (state.revivedId === lie.id && !state.locked.has(lie.id)) {
+      drawRevivedMarker(ctx, px, py, nowMs);
+    }
+    if (state.accusedId === lie.id) drawAccusedMarker(ctx, px, py, nowMs, rect);
   }
   ctx.fillStyle = '#e8dcc0';
   ctx.font = 'bold 13px Georgia, serif';
@@ -99,49 +115,5 @@ function drawGraticule(ctx, rect) {
   ctx.moveTo(rect.x + rect.w / 2, rect.y);
   ctx.lineTo(rect.x + rect.w / 2, rect.y + rect.h);
   ctx.stroke();
-  ctx.restore();
-}
-
-function drawDistantStars(ctx, rect, seed) {
-  ctx.save();
-  ctx.fillStyle = 'rgba(255,255,255,0.75)';
-  let a = seed >>> 0;
-  for (let i = 0; i < 90; i += 1) {
-    a = (Math.imul(a, 1664525) + 1013904223) >>> 0;
-    const x = rect.x + (a / 4294967296) * rect.w;
-    a = (Math.imul(a, 1664525) + 1013904223) >>> 0;
-    const y = rect.y + (a / 4294967296) * rect.h;
-    ctx.globalAlpha = 0.25 + ((i * 37) % 60) / 100;
-    ctx.beginPath(); ctx.arc(x, y, i % 9 === 0 ? 1.8 : 1, 0, Math.PI * 2); ctx.fill();
-  }
-  ctx.restore();
-}
-
-export function drawMarker(ctx, x, y, colour, ghost) {
-  ctx.save();
-  ctx.strokeStyle = colour;
-  ctx.lineWidth = ghost ? 1.6 : 3;
-  ctx.setLineDash(ghost ? [5, 5] : []);
-  ctx.beginPath(); ctx.arc(x, y, 26, 0, Math.PI * 2); ctx.stroke();
-  ctx.setLineDash([]);
-  if (!ghost) {
-    ctx.fillStyle = colour;
-    ctx.font = 'bold 13px Georgia, serif';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('\u2713', x + 20, y - 20);
-  }
-  ctx.restore();
-}
-
-function drawAccusation(ctx, x, y) {
-  ctx.save();
-  ctx.strokeStyle = '#ffdf6b'; ctx.lineWidth = 2.4;
-  ctx.setLineDash([7, 5]);
-  ctx.beginPath(); ctx.arc(x, y, 32, 0, Math.PI * 2); ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.fillStyle = '#ffdf6b';
-  ctx.font = 'bold 12px Georgia, serif';
-  ctx.textAlign = 'center';
-  ctx.fillText('ACCUSED', x, y - 40);
   ctx.restore();
 }

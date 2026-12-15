@@ -4,7 +4,8 @@
 import { PLATE_SECONDS, accuracy } from './game-state.js';
 import { rewardPlateCleared } from '../ink/ink-and-pages.js';
 import { chooseEnding } from '../endings/five-endings.js';
-import { maraRemembers } from '../ledger/mara-remembers-your-verdicts.js';
+import { maraQuoteFromArchive } from '../ledger/verdict-archive.js';
+import { letterLine } from '../story/mara-letters.js';
 import { plateByNumber } from '../plates/eighteen-plates-of-the-archive.js';
 
 export function plateCleared(state, scene) {
@@ -28,7 +29,9 @@ export function advanceArchive(state, scene) {
   state.message = plate.rereadOf
     ? `Plate ${plate.n}: ${plate.title}. Your old markers ghost through. Nine new lies hide between them.`
     : `Plate ${plate.n}: ${plate.title}. Nine lies. Stamp which picture tells each one.`;
-  state.maraLine = plate.rereadOf ? maraRemembers(state, plate.rereadOf) : '';
+  state.maraLine = plate.rereadOf
+    ? (maraQuoteFromArchive(state, plate.rereadOf) || letterLine(plate.n))
+    : letterLine(plate.n);
   state.witnessLine = '';
   return 'advanced';
 }

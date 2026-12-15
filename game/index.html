@@ -14,7 +14,7 @@
 </header>
 <main>
   <section class="stage">
-    <canvas id="plates" width="884" height="560"></canvas>
+    <canvas id="plates" width="920" height="532"></canvas>
     <p id="plate-blurb"></p>
   </section>
   <aside class="panel">
@@ -26,17 +26,26 @@
       <button id="stamp-right" type="button"><strong>2 &middot; STAMP RIGHT FALSE</strong><span>free &middot; Mara gains a page if wrong</span></button>
       <button id="ask-witness" type="button"><strong>3 &middot; ASK WITNESS</strong><span>&minus;40 seconds &middot; reveals the deciding clue</span></button>
     </div>
-    <p class="how">Click a difference on either plate to accuse it. Read its parchment catalogue pin &mdash; swatch, gauge, bearing, count, shadow law, mirror, plate hour &mdash; then stamp. Wrong stamp: Mara revives a locked marker and her clock jumps. Tab cycles accusations, R re-opens the archive.</p>
+    <p class="how">Click a difference to accuse it. Read its parchment pin &mdash; count, swatch, bearing, gauge, shadow, mirror, hour &mdash; then stamp which plate is lying. Wrong stamp: Mara revives a marker.</p>
+    <p id="coach"></p>
     <p id="witness"></p>
     <p id="mara"></p>
+    <p id="honour"></p>
+    <div class="archive-keys">
+      <button id="open-help" type="button">H &middot; HELP</button>
+      <button id="open-guide" type="button">G &middot; FIELD GUIDE</button>
+      <button id="open-archive" type="button">A &middot; ARCHIVE</button>
+    </div>
     <div id="ending" hidden></div>
   </aside>
 </main>
 <footer>
   <p id="ledger-head">EVIDENCE LEDGER</p>
   <p id="ledger-lines"></p>
+  <p id="ledger-stats"></p>
   <p id="breadth">18 PLATES &middot; 162 LIES &middot; 9 LIE KINDS &middot; 36 WITNESSES &middot; 5 ENDINGS &middot; 1 RETOUCHER</p>
 </footer>
+<div id="overlay" hidden></div>
 <script type="module" src="src/main.js"></script>
 </body>
 </html>

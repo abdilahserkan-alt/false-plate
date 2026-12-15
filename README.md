@@ -23,6 +23,17 @@ which plate is lying. 18 plates, 162 lies, 9 lie kinds, 36 witnesses,
   out she takes a page. Plates 13–18 re-read plates 1–6 with new lies over
   your ghosted old markers. The evidence ledger is always on screen, and
   Mara remembers every verdict in it. Five endings wait at the close.
+- **H** help, **G** field guide to the nine lie kinds (method, trap, and
+  three archive cases per kind), **A** archive record (plate catalogue,
+  Mara's letter, ledger statistics, accuracy by kind, honours). Arrow keys
+  move the accusation across the plate; Tab cycles; M mutes the procedural
+  paper-and-stamp soundscape. The ledger is saved locally and re-opens
+  where you left it; R starts a clean archive.
+- The plates are drawn procedurally: milky-way deep field, named
+  asterisms, observatory roofline, parchment foxing and catalogue ruling,
+  engraved instrument detail, wax-seal markers and an animated accusation
+  ring. Thirty-six witnesses carry habits, grudges and reactions, and
+  quote your specific verdict — side, body, plate — back at you.
 
 ## Run it
 
@@ -33,7 +44,8 @@ node serve.ts
 
 The game is static files under `game/` and plays offline with no network
 request. Tests: `node tools/test-archive.mjs` (validator counts
-18/162/9/36/5 from the data and fails if any lie lacks a deciding clue).
+18/162/9/36/5 from the data, deep validator over witness memories,
+guide cases, letters and catalogue entries, and a perfect playthrough).
 Hand-in: `mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts`.
 
 Bounty: https://make.fun/bounty/best-spot-the-difference-game-20261215-0400

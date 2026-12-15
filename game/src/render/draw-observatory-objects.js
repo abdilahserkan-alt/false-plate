@@ -201,19 +201,35 @@ function drawMeridianPost(ctx, r, colour) {
 // decided by reading, never by guessing.
 export function drawCataloguePin(ctx, object, px, py, unit, lie) {
   if (!lie) return;
-  const w = unit * 0.075; const h = unit * 0.034;
-  const x = object.x > 0.78 ? px - unit * 0.115 : px + unit * 0.038; const y = py + unit * 0.038;
+  const w = unit * 0.108; const h = unit * 0.044;
+  let x = object.x > 0.74 ? px - unit * 0.148 : px + unit * 0.04;
+  let y = py + unit * 0.042;
+  x = Math.max(px - unit * 0.2, Math.min(x, px + unit * 0.2));
   ctx.save();
+  // Leader line from the body to its pin, so the clue visibly belongs.
+  ctx.strokeStyle = 'rgba(242,231,203,0.75)';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(px, py);
+  ctx.lineTo(x + w / 2, y + h / 2);
+  ctx.stroke();
   ctx.fillStyle = '#f2e7cb';
-  ctx.strokeStyle = '#8a6d3b'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(px, py, 2.4, 0, Math.PI * 2); ctx.fill();
+  // Parchment tag with a soft shadow, sized to read at cover scale.
+  ctx.fillStyle = 'rgba(0,0,0,0.45)';
+  ctx.fillRect(x + 2.5, y + 3, w, h);
+  ctx.fillStyle = '#f2e7cb';
+  ctx.strokeStyle = '#8a6d3b'; ctx.lineWidth = 1.3;
   ctx.beginPath(); ctx.rect(x, y, w, h); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = 'rgba(138,109,59,0.5)'; ctx.lineWidth = 0.8;
+  ctx.strokeRect(x + 2.5, y + 2.5, w - 5, h - 5);
   ctx.fillStyle = '#3a2c14';
-  ctx.font = `bold ${Math.max(7, unit * 0.017)}px Georgia, serif`;
+  ctx.font = `bold ${Math.max(9.5, unit * 0.023)}px Georgia, serif`;
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   const label = {
     'catalogue-count': lie.kindId === 'invented' ? 'NO. 0' : 'NO. 1',
     'catalogue-swatch': 'INK',
-    'catalogue-bearing': object.lean < 0 ? '\u2190' : '\u2192',
+    'catalogue-bearing': object.lean < 0 ? '\u2190 LEAN' : 'LEAN \u2192',
     'catalogue-gauge': 'GAUGE',
     'shadow-law': 'EAST',
     'reflection-law': 'MIRROR',
@@ -221,13 +237,19 @@ export function drawCataloguePin(ctx, object, px, py, unit, lie) {
   }[lie.clueKind] || 'PIN';
   if (lie.clueKind === 'catalogue-swatch') {
     ctx.fillStyle = object.colour;
-    ctx.fillRect(x + 3, y + 3, w - 6, h - 6);
+    ctx.fillRect(x + 4, y + 4, w - 8, h - 8);
+    ctx.strokeStyle = '#3a2c14'; ctx.lineWidth = 0.8;
+    ctx.strokeRect(x + 4, y + 4, w - 8, h - 8);
     ctx.fillStyle = '#3a2c14';
   }
   if (lie.clueKind === 'catalogue-gauge') {
     ctx.fillStyle = '#3a2c14';
-    ctx.fillRect(x + 4, y + h - 7, (w - 8) * (object.r / 0.06), 3);
+    ctx.fillRect(x + 5, y + h - 8, (w - 10) * Math.min(1, object.r / 0.06), 3.4);
   }
-  ctx.fillText(label, x + w / 2, y + h / 2 - (lie.clueKind === 'catalogue-gauge' ? 3 : 0));
+  const textWidth = ctx.measureText(label).width;
+  if (textWidth > w - 6) {
+    ctx.font = `bold ${Math.max(8, (unit * 0.023) * (w - 6) / textWidth)}px Georgia, serif`;
+  }
+  ctx.fillText(label, x + w / 2, y + h / 2 - (lie.clueKind === 'catalogue-gauge' ? 3.4 : 0));
   ctx.restore();
 }

@@ -4,11 +4,12 @@
 // 3 ASK WITNESS costs 40 seconds and reveals the deciding clue.
 import { ASK_WITNESS_COST, WRONG_STAMP_CLOCK } from '../state/game-state.js';
 import { witnessesForPlate } from '../witness/thirty-six-witnesses.js';
-import { witnessQuotesVerdict } from '../witness/witness-quotes-your-verdict.js';
+import { fullTestimony, doubtTestimony } from '../witness/testimony-variations.js';
+import { witnessReaction } from '../witness/witness-memory-bank.js';
+import { caseLine } from './field-guide-cases.js';
 import { maraRevivesAMarker } from './mara-revives-a-marker.js';
 import { recordVerdict } from '../ledger/evidence-ledger.js';
 import { secondTestimony } from '../witness/second-testimonies.js';
-import { guideLine } from './field-guide-to-lies.js';
 
 export function accuse(state, scene, lieId) {
   const lie = scene.lies.find((candidate) => candidate.id === lieId);
@@ -38,8 +39,11 @@ export function stampVerdict(state, scene, side) {
     state.locked.add(lie.id);
     state.accusedId = null;
     const witness = witnessesForPlate(lie.plate)[state.correct % 2];
-    state.witnessLine = witnessQuotesVerdict(witness, lie, side);
+    state.witnessLine = `${fullTestimony(witness, lie, side, state.correct)} `
+      + `${witnessReaction(witness, true)}`;
     state.maraLine = '';
+    state.lastStamp = { lieId: lie.id, at: typeof performance !== 'undefined' ? performance.now() : 0 };
+    if (state.revivedId === lie.id) state.revivedId = null;
     state.message = `STAMPED TRUE. The ${side} plate lied about ${lie.objectName} (${lie.kindName}). Marker locked in gold.`;
     return { ok: true, right: true, lie };
   }
@@ -47,8 +51,10 @@ export function stampVerdict(state, scene, side) {
   state.clock = Math.max(0, state.clock - WRONG_STAMP_CLOCK);
   if (side === 'right') state.maraPages = Math.min(18, state.maraPages + 1);
   const revived = maraRevivesAMarker(state, scene);
+  state.revivedId = revived ? revived.id : null;
   state.maraLine = `Mara: \u201c${lie.maraLine}\u201d`;
-  state.witnessLine = '';
+  const doubter = witnessesForPlate(lie.plate)[state.wrong % 2];
+  state.witnessLine = `${doubtTestimony(doubter, lie, side)} ${witnessReaction(doubter, false)}`;
   state.message = revived
     ? `WRONG STAMP. The ${side} plate was honest. Mara revives ${revived.objectName} and her clock jumps ${WRONG_STAMP_CLOCK}s.`
     : `WRONG STAMP. The ${side} plate was honest. Mara\u2019s clock jumps ${WRONG_STAMP_CLOCK}s${side === 'right' ? ' and she gains a page' : ''}.`;
@@ -63,7 +69,9 @@ export function askWitness(state, scene) {
   state.asked += 1;
   state.accusedId = lie.id;
   const witness = witnessesForPlate(lie.plate)[state.asked % 2];
-  state.witnessLine = `${witness.name}, ${witness.role}: \u201c${witness.saw} ${secondTestimony((lie.plate - 1) * 2 + (state.asked % 2))}\u201d`;
-  state.message = `Witness clue (${ASK_WITNESS_COST}s): ${lie.clue} ${guideLine(lie.kindId)}`;
+  state.witnessLine = `${witness.name}, ${witness.role}: \u201c${witness.saw} `
+    + `${secondTestimony((lie.plate - 1) * 2 + (state.asked % 2))}\u201d`;
+  state.message = `Witness clue (${ASK_WITNESS_COST}s): ${lie.clue} `
+    + `${caseLine(lie.kindId, state.asked + lie.plate)}`;
   return { ok: true, lie, clue: lie.clue };
 }

@@ -25,6 +25,10 @@ export function newGame() {
     message: 'Find a difference. Then stamp which picture is lying.',
     witnessLine: '',
     maraLine: '',
+    honourLine: '',
+    honours: new Set(),
+    lastStamp: null,
+    revivedId: null,
   };
 }
 
