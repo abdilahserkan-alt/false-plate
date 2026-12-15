@@ -1,0 +1,1 @@
+{"description":"FALSE PLATE: one of these pictures is lying — stamp which one. 18 plates, 162 lies, 9 lie kinds, 36 witnesses, 5 endings.","engines":{"node":">=22.18"},"license":"MIT","name":"false-plate","private":true,"scripts":{"hand-in":"node main.ts","serve":"node serve.ts","test":"node tools/test-archive.mjs"},"type":"module","version":"1.0.0"}

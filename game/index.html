@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FALSE PLATE — one of these pictures is lying</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>ONE OF THESE PICTURES IS LYING</h1>
+  <p class="law">FALSE PLATE &middot; Every difference is a lie one picture tells. Find it &mdash; then stamp which plate is lying.</p>
+  <p id="banner">MARA RETOUCHES THIS PLATE IN 04:12 &middot; SHE HOLDS 3 OF 18 PAGES</p>
+</header>
+<main>
+  <section class="stage">
+    <canvas id="plates" width="884" height="560"></canvas>
+    <p id="plate-blurb"></p>
+  </section>
+  <aside class="panel">
+    <p id="counter">9 LIES REMAIN</p>
+    <p id="currencies">INK 36 &middot; MARA HOLDS 3 OF 18 PAGES</p>
+    <p id="message">Find a difference. Then stamp which picture is lying.</p>
+    <div class="verdicts">
+      <button id="stamp-left" type="button"><strong>1 &middot; STAMP LEFT FALSE</strong><span>costs 1 ink &middot; witness speaks</span></button>
+      <button id="stamp-right" type="button"><strong>2 &middot; STAMP RIGHT FALSE</strong><span>free &middot; Mara gains a page if wrong</span></button>
+      <button id="ask-witness" type="button"><strong>3 &middot; ASK WITNESS</strong><span>&minus;40 seconds &middot; reveals the deciding clue</span></button>
+    </div>
+    <p class="how">Click a difference on either plate to accuse it. Read its parchment catalogue pin &mdash; swatch, gauge, bearing, count, shadow law, mirror, plate hour &mdash; then stamp. Wrong stamp: Mara revives a locked marker and her clock jumps. Tab cycles accusations, R re-opens the archive.</p>
+    <p id="witness"></p>
+    <p id="mara"></p>
+    <div id="ending" hidden></div>
+  </aside>
+</main>
+<footer>
+  <p id="ledger-head">EVIDENCE LEDGER</p>
+  <p id="ledger-lines"></p>
+  <p id="breadth">18 PLATES &middot; 162 LIES &middot; 9 LIE KINDS &middot; 36 WITNESSES &middot; 5 ENDINGS &middot; 1 RETOUCHER</p>
+</footer>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
